@@ -1,0 +1,12 @@
+{
+  "name": "security-josjis",
+  "displayName": "Security Josjis",
+  "version": "1.0.0",
+  "description": "All-edition OWASP Top 10 (2004-2025) security audit, PR review, threat modeling, and remediation skills with zero-dependency Python helper scripts and SARIF reporting.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Run a full OWASP Top 10 security audit across all editions on this codebase and generate a findings report",
+    "Review my current git diff for OWASP Top 10 security vulnerabilities",
+    "Create a STRIDE and OWASP insecure design threat model for this architecture"
+  ]
+}

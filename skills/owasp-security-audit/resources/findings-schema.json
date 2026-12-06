@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OWASP Security Audit Findings",
+  "type": "object",
+  "required": ["target", "findings"],
+  "properties": {
+    "target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "audit_date": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "severity",
+          "owasp_id",
+          "cwe_id",
+          "file",
+          "line",
+          "evidence_trace",
+          "impact",
+          "remediation"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 3 },
+          "severity": {
+            "type": "string",
+            "enum": ["Critical", "High", "Medium", "Low"]
+          },
+          "owasp_id": {
+            "type": "string",
+            "pattern": "^A(0[1-9]|10):2025$"
+          },
+          "owasp_editions": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "cwe_id": {
+            "type": "string",
+            "pattern": "^CWE-[0-9]+$"
+          },
+          "file": { "type": "string", "minLength": 1 },
+          "line": { "type": "integer", "minimum": 1 },
+          "snippet": { "type": "string" },
+          "evidence_trace": { "type": "string", "minLength": 10 },
+          "impact": { "type": "string", "minLength": 10 },
+          "remediation": { "type": "string", "minLength": 10 }
+        }
+      }
+    }
+  }
+}
