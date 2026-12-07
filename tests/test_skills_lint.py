@@ -27,6 +27,17 @@ EXPECTED_SKILLS = {
     "owasp-remediation",
     "owasp-threat-model",
     "owasp-pr-review",
+    "code-style-syntax",
+}
+EXPECTED_STYLE_REFERENCES = {
+    "typescript-javascript.md",
+    "python.md",
+    "go.md",
+    "java-kotlin.md",
+    "php-laravel.md",
+    "csharp-dotnet.md",
+    "rust.md",
+    "sql-shell-configs.md",
 }
 
 
@@ -115,13 +126,27 @@ class TestSkillsAndPluginLint(unittest.TestCase):
     def test_user_docs_have_no_em_dashes(self) -> None:
         doc_files = [
             REPO_ROOT / "README.md",
+            REPO_ROOT / "rules" / "AGENTS.md",
             REPO_ROOT / "docs" / "getting-started.md",
             REPO_ROOT / "docs" / "advanced-setup.md",
+            REPO_ROOT / "skills" / "code-style-syntax" / "SKILL.md",
+            *sorted((SKILLS_DIR / "code-style-syntax" / "references").glob("*.md")),
         ]
         for doc_file in doc_files:
             self.assertTrue(doc_file.exists(), f"Missing doc file {doc_file}")
             content = doc_file.read_text(encoding="utf-8")
             self.assertNotIn("\u2014", content, f"Em dash found in {doc_file.relative_to(REPO_ROOT)}")
+
+    def test_plugin_rules_and_code_style_references_present(self) -> None:
+        rules_file = REPO_ROOT / "rules" / "AGENTS.md"
+        self.assertTrue(rules_file.exists())
+        rules_content = rules_file.read_text(encoding="utf-8")
+        self.assertGreater(len(rules_content.strip()), 200)
+        self.assertFalse(rules_content.lstrip().startswith("---"))
+
+        style_refs_dir = SKILLS_DIR / "code-style-syntax" / "references"
+        found = {p.name for p in style_refs_dir.glob("*.md")}
+        self.assertEqual(found, EXPECTED_STYLE_REFERENCES)
 
     def test_all_owasp_references_and_crosswalk_present(self) -> None:
         refs_dir = SKILLS_DIR / "owasp-security-audit" / "references"

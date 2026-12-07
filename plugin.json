@@ -2,7 +2,7 @@
   "name": "security-josjis",
   "displayName": "Security Josjis",
   "version": "1.0.0",
-  "description": "All-edition OWASP Top 10 (2004-2025) security audit, PR review, threat modeling, and remediation skills with zero-dependency Python helper scripts and SARIF reporting.",
+  "description": "All-edition OWASP Top 10 (2004-2025) security audit, PR review, threat modeling, remediation, and multi-language code style skills with always-on coding hygiene rules and zero-dependency Python helper scripts.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Run a full OWASP Top 10 security audit across all editions on this codebase and generate a findings report",

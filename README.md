@@ -2,7 +2,7 @@
 
 Cross-agent security skills and an Antigravity plugin mapped to all seven official OWASP Top 10 Web Application editions (2004, 2007, 2010, 2013, 2017, 2021, and 2025).
 
-The bundle covers four workflows: auditing codebases, reviewing pull request diffs, fixing vulnerabilities with regression tests, and threat modeling system designs. It includes progressive-disclosure OWASP reference guides, zero-dependency Python 3 helper scripts, and validated Markdown and SARIF 2.1.0 reporting.
+The bundle covers five workflows: auditing codebases, reviewing pull request diffs, fixing vulnerabilities with regression tests, threat modeling system designs, and enforcing per-language code style with comment hygiene. It includes always-on plugin rules (`rules/AGENTS.md`), progressive-disclosure OWASP and language syntax guides, zero-dependency Python 3 helper scripts, and validated Markdown and SARIF 2.1.0 reporting.
 
 ## Tutorials
 
@@ -17,6 +17,7 @@ The bundle covers four workflows: auditing codebases, reviewing pull request dif
 | `owasp-remediation` | Root-cause secure fixes, framework-native patterns, and security regression tests | Polyglot secure pattern guides (TS/JS, Python, Go, Java) and regression testing playbook |
 | `owasp-threat-model` | Architecture and design review combining STRIDE with OWASP Insecure Design and Exceptional Conditions | STRIDE x OWASP matrix, A06/A10 design checklist, Mermaid DFD threat model template |
 | `owasp-pr-review` | Fast security review scoped to git diffs and pull requests | Diff-surface OWASP checklist and concise PR security review template |
+| `code-style-syntax` | Per-language idiomatic syntax, formatting baselines, and comment hygiene | Eight language guides (TS/JS, Python, Go, Java/Kotlin, PHP/Laravel, C#/.NET, Rust, SQL/Shell/Configs) paired with `rules/AGENTS.md` |
 
 ## OWASP Top 10 editions covered
 

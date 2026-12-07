@@ -1,6 +1,6 @@
 # Getting started with security-josjis
 
-Add the four OWASP Top 10 security skills from `security-josjis` to your AI coding agent and run your first check in a few minutes.
+Add the five skills (four OWASP Top 10 security workflows plus multi-language code style rules) from `security-josjis` to your AI coding agent and run your first check in a few minutes.
 
 For single-skill installs, `plugins.json` or `skills.json` registration, direct CLI usage, and GitHub Actions SARIF uploads, see [advanced-setup.md](./advanced-setup.md).
 
@@ -33,7 +33,7 @@ Run the command block for your agent and operating system. Replace `<security-jo
 
 ### Antigravity
 
-Antigravity reads `plugin.json` at the root of this repository and loads all four skills as one plugin bundle.
+Antigravity reads `plugin.json` at the root of this repository and loads all five skills plus the always-on `rules/AGENTS.md` coding style rules as one plugin bundle.
 
 macOS and Linux (Bash):
 
@@ -167,12 +167,13 @@ Agents scan skill directories when a new session starts. After copying the files
 Which OWASP security skills do you have available right now?
 ```
 
-The agent should list four skills:
+The agent should list five skills:
 
 - `owasp-security-audit`
 - `owasp-remediation`
 - `owasp-threat-model`
 - `owasp-pr-review`
+- `code-style-syntax`
 
 If none of them appear, check the path rules in the troubleshooting section of [advanced-setup.md](./advanced-setup.md).
 
@@ -195,6 +196,10 @@ Each skill matches a specific job. Start with plain requests like these in a tar
 4. Review an upcoming feature design before writing code (`owasp-threat-model`):
    ```text
    Build a STRIDE and OWASP threat model for our webhook ingestion flow, including fail-open failure cases.
+   ```
+5. Apply language syntax conventions and clean up noisy comments (`code-style-syntax`):
+   ```text
+   Refactor src/orders.ts to match our TypeScript style guide and strip any redundant comments without changing behavior.
    ```
 
 ## Practice safely against the bundled fixtures

@@ -11,6 +11,7 @@ Each folder inside `skills/` works on its own. Copy only the folders you want in
 - Copy `skills/owasp-pr-review` alone if you only want diff-scoped pull request reviews.
 - Copy `skills/owasp-threat-model` alone for architecture and RFC reviews.
 - Copy `skills/owasp-remediation` alone for secure code refactoring and regression test patterns.
+- Copy `skills/code-style-syntax` alone (optionally alongside `rules/AGENTS.md` copied as your project `AGENTS.md`) for per-language syntax and comment hygiene rules.
 - Include `skills/owasp-security-audit` whenever you want the ten A01 to A10 deep reference guides, the 2004 to 2025 crosswalk, and the Python helper scripts (`pre_scan.py`, `supply_chain_check.py`, `report_builder.py`).
 
 Example installing only `owasp-pr-review` into a project for Claude Code:
@@ -201,9 +202,9 @@ python -m unittest discover -s tests -v
 Delete the copied folder or symlink from the scope you installed into, then start a new session:
 
 - Antigravity plugin: remove `~/.gemini/config/plugins/security-josjis` or `<project>/.agents/plugins/security-josjis` (or remove the entry from `plugins.json`).
-- Claude Code: remove the four `owasp-*` directories from `~/.claude/skills/` or `<project>/.claude/skills/`.
-- Cursor: remove the four `owasp-*` directories from `~/.cursor/skills/` or `<project>/.cursor/skills/`.
-- Codex: remove the four `owasp-*` directories from `~/.agents/skills/` or `<project>/.agents/skills/`.
+- Claude Code: remove the four `owasp-*` directories and `code-style-syntax` from `~/.claude/skills/` or `<project>/.claude/skills/`.
+- Cursor: remove the four `owasp-*` directories and `code-style-syntax` from `~/.cursor/skills/` or `<project>/.cursor/skills/`.
+- Codex: remove the four `owasp-*` directories and `code-style-syntax` from `~/.agents/skills/` or `<project>/.agents/skills/`.
 
 ## Troubleshooting
 
