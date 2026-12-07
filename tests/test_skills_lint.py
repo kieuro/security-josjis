@@ -21,7 +21,7 @@ ALLOWED_PLUGIN_FIELDS = {
     "disabled",
 }
 KEBAB_CASE_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-MD_LINK_RE = re.compile(r"\[[^\]]+\]\((\./[^)#\s]+)\)")
+MD_LINK_RE = re.compile(r"\[[^\]]+\]\(((?:\.\./|\./)[^)#\s]+)\)")
 EXPECTED_SKILLS = {
     "owasp-security-audit",
     "owasp-remediation",
@@ -99,8 +99,9 @@ class TestSkillsAndPluginLint(unittest.TestCase):
             descriptions.add(desc)
 
     def test_all_relative_markdown_links_resolve(self) -> None:
-        md_files = list(SKILLS_DIR.rglob("*.md"))
-        self.assertGreater(len(md_files), 15)
+        docs_dir = REPO_ROOT / "docs"
+        md_files = list(SKILLS_DIR.rglob("*.md")) + list(docs_dir.rglob("*.md")) + [REPO_ROOT / "README.md"]
+        self.assertGreater(len(md_files), 17)
         for md_file in md_files:
             content = md_file.read_text(encoding="utf-8")
             for match in MD_LINK_RE.finditer(content):
@@ -110,6 +111,17 @@ class TestSkillsAndPluginLint(unittest.TestCase):
                     resolved.exists(),
                     f"Broken link '{rel_target}' in {md_file.relative_to(REPO_ROOT)}",
                 )
+
+    def test_user_docs_have_no_em_dashes(self) -> None:
+        doc_files = [
+            REPO_ROOT / "README.md",
+            REPO_ROOT / "docs" / "getting-started.md",
+            REPO_ROOT / "docs" / "advanced-setup.md",
+        ]
+        for doc_file in doc_files:
+            self.assertTrue(doc_file.exists(), f"Missing doc file {doc_file}")
+            content = doc_file.read_text(encoding="utf-8")
+            self.assertNotIn("\u2014", content, f"Em dash found in {doc_file.relative_to(REPO_ROOT)}")
 
     def test_all_owasp_references_and_crosswalk_present(self) -> None:
         refs_dir = SKILLS_DIR / "owasp-security-audit" / "references"

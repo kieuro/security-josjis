@@ -1,45 +1,44 @@
 # security-josjis
 
-Cross-agent AI security skills and Antigravity plugin anchored to **all official OWASP Top 10 Web Application editions (2004, 2007, 2010, 2013, 2017, 2021, and 2025)**.
+Cross-agent security skills and an Antigravity plugin mapped to all seven official OWASP Top 10 Web Application editions (2004, 2007, 2010, 2013, 2017, 2021, and 2025).
 
-Equips AI coding agents with the complete application security lifecycle: **Audit → Remediate → Verify → Threat Model**, backed by progressive-disclosure OWASP references, zero-dependency Python 3 helper scripts, and evidence-verified Markdown & SARIF 2.1.0 reporting.
+The bundle covers four workflows: auditing codebases, reviewing pull request diffs, fixing vulnerabilities with regression tests, and threat modeling system designs. It includes progressive-disclosure OWASP reference guides, zero-dependency Python 3 helper scripts, and validated Markdown and SARIF 2.1.0 reporting.
 
-## Included Skills
+## Tutorials
 
-| Skill | Purpose | Key Artifacts |
+- New users: follow [docs/getting-started.md](./docs/getting-started.md) for copy-paste install commands (macOS, Linux, and Windows) across Antigravity, Claude Code, Cursor, and Codex, plus your first prompts.
+- Advanced users: follow [docs/advanced-setup.md](./docs/advanced-setup.md) for single-skill installs, Antigravity `plugins.json` and `skills.json` registration, symlinks, direct CLI execution with `--edition` flags, optional external scanners, GitHub Actions SARIF uploads, and troubleshooting.
+
+## Included skills
+
+| Skill | Purpose | Key artifacts |
 | :--- | :--- | :--- |
-| `owasp-security-audit` | Full-codebase & module vulnerability audit across all OWASP Top 10 editions | A01–A10 guides, 2004–2025 crosswalk, `pre_scan.py`, `supply_chain_check.py`, `report_builder.py`, Markdown & SARIF templates |
+| `owasp-security-audit` | Full-codebase and module audit across all OWASP Top 10 editions | A01 to A10 guides, 2004 to 2025 crosswalk, `pre_scan.py`, `supply_chain_check.py`, `report_builder.py`, Markdown and SARIF templates |
 | `owasp-remediation` | Root-cause secure fixes, framework-native patterns, and security regression tests | Polyglot secure pattern guides (TS/JS, Python, Go, Java) and regression testing playbook |
-| `owasp-threat-model` | Architecture & design review combining STRIDE with OWASP Insecure Design & Exceptional Conditions | STRIDE × OWASP matrix, A06/A10 design checklist, Mermaid DFD threat model template |
-| `owasp-pr-review` | Fast, high-signal security review scoped to git diffs and pull requests | Diff-surface OWASP checklist and concise PR security review template |
+| `owasp-threat-model` | Architecture and design review combining STRIDE with OWASP Insecure Design and Exceptional Conditions | STRIDE x OWASP matrix, A06/A10 design checklist, Mermaid DFD threat model template |
+| `owasp-pr-review` | Fast security review scoped to git diffs and pull requests | Diff-surface OWASP checklist and concise PR security review template |
 
-## OWASP Top 10 Editions Covered
+## OWASP Top 10 editions covered
 
-Every finding, rule, and reference maps cleanly across all seven OWASP Top 10 Web editions using the 2025 A01–A10 taxonomy as the unified backbone while preserving every historical category (including SSRF `A10:2021`, XXE `A4:2017`, XSS `A7:2017`/`A3:2013`, Insecure Deserialization `A8:2017`, CSRF `A8:2013`, Unvalidated Redirects `A10:2013`, Malicious File Execution `A3:2007`, Application DoS `A9:2004`, and Buffer Overflow / Memory Safety `A5:2004`).
+Every finding, scanner rule, and reference guide uses the 2025 A01 to A10 taxonomy as its backbone while preserving every historical category from earlier editions: SSRF (`A10:2021`), XXE (`A4:2017`), XSS (`A7:2017`, `A3:2013`, `A2:2010`, `A1:2007`, `A4:2004`), Insecure Deserialization (`A8:2017`), CSRF (`A8:2013`), Unvalidated Redirects (`A10:2013`), Malicious File Execution (`A3:2007`), Application DoS (`A9:2004`), and Buffer Overflow / Memory Safety (`A5:2004`).
 
-See [owasp-editions-crosswalk.md](./skills/owasp-security-audit/references/owasp-editions-crosswalk.md) for the complete cross-year matrix.
+See [owasp-editions-crosswalk.md](./skills/owasp-security-audit/references/owasp-editions-crosswalk.md) for the full cross-year table.
 
-## Installation
+## Quick install
 
-### Antigravity (Plugin)
-Copy or clone this repository into your Antigravity plugins directory:
-- **Global**: `~/.gemini/config/plugins/security-josjis/`
-- **Workspace**: `<project>/.agents/plugins/security-josjis/`
+| Agent | Global path | Project path | What to copy |
+| :--- | :--- | :--- | :--- |
+| Antigravity (plugin) | `~/.gemini/config/plugins/security-josjis/` | `<project>/.agents/plugins/security-josjis/` | Full repository |
+| Antigravity (skills only) | `~/.gemini/config/skills/` | `<project>/.agents/skills/` | Folders inside `skills/` |
+| Claude Code | `~/.claude/skills/` | `<project>/.claude/skills/` | Folders inside `skills/` |
+| Cursor | `~/.cursor/skills/` | `<project>/.cursor/skills/` | Folders inside `skills/` |
+| Codex | `~/.agents/skills/` | `<project>/.agents/skills/` | Folders inside `skills/` |
 
-Antigravity discovers `plugin.json` and loads all four skills automatically.
+Restart or open a new agent session after installing. For exact macOS/Linux and Windows PowerShell commands, see [docs/getting-started.md](./docs/getting-started.md).
 
-### Antigravity (Workspace Skills Only)
-Copy the folders inside `skills/` into `<project>/.agents/skills/`.
+## Helper scripts CLI
 
-### Claude Code
-Copy the folders inside `skills/` into `.claude/skills/` (project) or `~/.claude/skills/` (global).
-
-### Cursor / Codex / Generic Agent Skills
-Copy the folders inside `skills/` into `.cursor/skills/`, `.agents/skills/`, or your agent's configured skills directory. Each skill folder is self-contained.
-
-## Helper Scripts CLI
-
-All scripts require only Python 3.9+ standard library (zero external dependencies).
+All scripts run with Python 3.9+ standard library only.
 
 ```bash
 python skills/owasp-security-audit/scripts/pre_scan.py <target_dir> --format json --edition all
@@ -50,7 +49,7 @@ python skills/owasp-security-audit/scripts/report_builder.py --input findings.js
 
 Supported `--edition` values: `all` (default), `2025`, `2021`, `2017`, `2013`, `2010`, `2007`, `2004`.
 
-## Running Automated Tests
+## Running automated tests
 
 ```bash
 python -m unittest discover -s tests -v
