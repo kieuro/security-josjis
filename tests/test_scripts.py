@@ -1,20 +1,25 @@
 from __future__ import annotations
 
+from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = REPO_ROOT / "skills" / "owasp-security-audit" / "scripts"
+PENTEST_SCRIPTS_DIR = REPO_ROOT / "skills" / "owasp-pentest" / "scripts"
 FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures"
 
 sys.path.insert(0, str(SCRIPTS_DIR))
+sys.path.insert(0, str(PENTEST_SCRIPTS_DIR))
 import pre_scan
 import report_builder
 import supply_chain_check
+import web_posture_check
 
 
 class TestPreScanScript(unittest.TestCase):
@@ -208,6 +213,106 @@ class TestReportBuilderScript(unittest.TestCase):
             self.assertEqual(proc_sarif.returncode, 0, proc_sarif.stderr)
             parsed_sarif = json.loads(sarif_file.read_text(encoding="utf-8"))
             self.assertEqual(parsed_sarif["version"], "2.1.0")
+
+
+class TestWebPostureCheckScript(unittest.TestCase):
+    def test_detects_weak_https_headers_cookies_and_html_and_passes_report_builder(self) -> None:
+        raw_headers = "\n".join(
+            [
+                "HTTP/1.1 200 OK",
+                "Content-Security-Policy: default-src *; script-src 'unsafe-inline'",
+                "Server: nginx/1.24.0",
+                "X-Powered-By: Express",
+                "Access-Control-Allow-Origin: *",
+                "Access-Control-Allow-Credentials: true",
+                "Set-Cookie: sid=demo123; Path=/",
+            ]
+        )
+        html = (
+            '<html><head>'
+            '<script src="https://cdn.example.invalid/lib.js"></script>'
+            '<script src="http://cdn.example.invalid/plain.js"></script>'
+            '</head><body>Traceback (most recent call last):</body></html>'
+        )
+        headers = web_posture_check.parse_raw_headers(raw_headers)
+        report = web_posture_check.analyze_posture("https://staging.example.invalid/login", headers, html)
+        cwes = {item["cwe_id"] for item in report["findings"]}
+        expected_cwes = {
+            "CWE-693",
+            "CWE-319",
+            "CWE-16",
+            "CWE-1021",
+            "CWE-200",
+            "CWE-942",
+            "CWE-1004",
+            "CWE-352",
+            "CWE-614",
+            "CWE-353",
+            "CWE-209",
+        }
+        self.assertTrue(expected_cwes.issubset(cwes), f"Missing CWEs: {expected_cwes - cwes}")
+
+        errors, normalized = report_builder.validate_payload(
+            {
+                "target": report["target"],
+                "audit_date": report["audit_date"],
+                "scope": report["scope"],
+                "findings": report["findings"],
+            }
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(len(normalized["findings"]), report["finding_count"])
+
+    def test_zero_findings_on_hardened_https_response(self) -> None:
+        headers = [
+            ("Content-Security-Policy", "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"),
+            ("Strict-Transport-Security", "max-age=31536000; includeSubDomains"),
+            ("X-Content-Type-Options", "nosniff"),
+            ("X-Frame-Options", "DENY"),
+            ("Referrer-Policy", "strict-origin-when-cross-origin"),
+            ("Permissions-Policy", "camera=(), microphone=(), geolocation=()"),
+            ("Set-Cookie", "sid=demo123; Path=/; HttpOnly; Secure; SameSite=Lax"),
+        ]
+        html = (
+            '<html><head>'
+            '<script src="https://cdn.example.invalid/lib.js" integrity="sha384-abc" crossorigin="anonymous"></script>'
+            '</head><body>OK</body></html>'
+        )
+        report = web_posture_check.analyze_posture("https://staging.example.invalid/", headers, html)
+        self.assertEqual(report["finding_count"], 0, f"Unexpected findings: {report['findings']}")
+
+    def test_localhost_sit_passive_get_defers_https_only_checks(self) -> None:
+        class SitHandler(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html")
+                self.send_header("X-Powered-By", "SIT-Demo")
+                self.send_header("Set-Cookie", "session=abc; Path=/; HttpOnly; SameSite=Lax")
+                self.end_headers()
+                self.wfile.write(b"<html><body>SIT Home</body></html>")
+
+            def log_message(self, format: str, *args: object) -> None:
+                return
+
+        server = HTTPServer(("127.0.0.1", 0), SitHandler)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            url = f"http://127.0.0.1:{port}/"
+            status, headers, body = web_posture_check.fetch_passive_get(url)
+            self.assertEqual(status, 200)
+            report = web_posture_check.analyze_posture(url, headers, body)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+        self.assertTrue(report["is_localhost_sit"])
+        self.assertGreaterEqual(len(report["sit_deferred_checks"]), 2)
+        cwes = {item["cwe_id"] for item in report["findings"]}
+        self.assertNotIn("CWE-319", cwes)
+        self.assertNotIn("CWE-614", cwes)
+        self.assertIn("CWE-693", cwes)
 
 
 if __name__ == "__main__":

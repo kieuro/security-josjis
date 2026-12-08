@@ -27,6 +27,7 @@ EXPECTED_SKILLS = {
     "owasp-remediation",
     "owasp-threat-model",
     "owasp-pr-review",
+    "owasp-pentest",
     "code-style-syntax",
 }
 EXPECTED_STYLE_REFERENCES = {
@@ -129,8 +130,12 @@ class TestSkillsAndPluginLint(unittest.TestCase):
             REPO_ROOT / "rules" / "AGENTS.md",
             REPO_ROOT / "docs" / "getting-started.md",
             REPO_ROOT / "docs" / "advanced-setup.md",
+            REPO_ROOT / "docs" / "pentest-guide.md",
             REPO_ROOT / "skills" / "code-style-syntax" / "SKILL.md",
             *sorted((SKILLS_DIR / "code-style-syntax" / "references").glob("*.md")),
+            REPO_ROOT / "skills" / "owasp-pentest" / "SKILL.md",
+            *sorted((SKILLS_DIR / "owasp-pentest" / "references").glob("*.md")),
+            *sorted((SKILLS_DIR / "owasp-pentest" / "resources").glob("*.md")),
         ]
         for doc_file in doc_files:
             self.assertTrue(doc_file.exists(), f"Missing doc file {doc_file}")
